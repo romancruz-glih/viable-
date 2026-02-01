@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Autos Star | Preautorización</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root{--azul:#0A1A2F;--texto:#EAEAEA}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  background:linear-gradient(rgba(10,26,47,.92),rgba(10,26,47,.92)),url("img/fondo.jpg");
+  background-size:cover;
+  background-position:center;
+  color:var(--texto)
+}
+.container{
+  max-width:1100px;
+  margin:40px auto;
+  background:var(--azul);
+  padding:40px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.35)
+}
+.logo{text-align:center;margin-bottom:12px}
+.logo img{max-width:210px}
+h1{
+  text-align:center;
+  font-family:"Playfair Display",serif;
+  color:#fff;
+  margin-bottom:30px
+}
+.section{
+  margin-top:26px;
+  border-top:1px solid rgba(255,255,255,.2);
+  padding-top:16px
+}
+.section h2{
+  font-family:"Playfair Display",serif;
+  color:#fff;
+  font-size:20px
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px
+}
+@media(max-width:900px){.form-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}}
+input,select{
+  padding:11px;
+  background:#0f223d;
+  color:var(--texto);
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:4px
+}
+button{
+  width:100%;
+  padding:15px;
+  margin-top:28px;
+  background:transparent;
+  color:#fff;
+  border:1px solid #fff;
+  border-radius:6px;
+  font-weight:600;
+  cursor:pointer
+}
+button:hover{background:#fff;color:var(--azul)}
+
+#cargando,#resultado{display:none}
+
+.loader{
+  margin:26px auto;
+  width:70px;height:70px;
+  border:6px solid rgba(255,255,255,.25);
+  border-top:6px solid #fff;
+  border-radius:50%;
+  animation:spin 1s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.progress{
+  height:8px;
+  background:rgba(255,255,255,.2);
+  border-radius:6px;
+  overflow:hidden;
+  margin-top:16px
+}
+.bar{height:100%;width:0%;background:#fff}
+
+.fade-text{
+  margin-top:18px;
+  min-height:24px;
+  opacity:0;
+  transition:opacity 1.5s
+}
+
+.info-aprobado{
+  background:#0f223d;
+  padding:18px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.35);
+  margin-bottom:20px
+}
+
+iframe{
+  width:100%;
+  height:650px;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:6px
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">
+  <img src="img/logo-autos-star.png">
+</div>
+
+<h1>PRE-EVALUACIÓN DE CRÉDITO AUTOMOTRIZ</h1>
+
+<form id="formulario" onsubmit="iniciarProceso();return false;">
+
+<!-- DATOS PERSONALES -->
+<div class="section">
+<h2>Datos personales</h2>
+<div class="form-grid">
+  <input id="nombre" placeholder="Nombre completo" required>
+  <input id="curp" placeholder="CURP" required>
+  <input id="rfc" placeholder="RFC" required>
+  <input type="date" id="fechaNacimiento" required>
+  <input id="estadoNacimiento" placeholder="Estado de nacimiento" required>
+</div>
+</div>
+
+<!-- CONTACTO -->
+<div class="section">
+<h2>Contacto</h2>
+<div class="form-grid">
+  <input id="telefono" placeholder="Teléfono">
+  <input id="correo" placeholder="Correo electrónico">
+</div>
+</div>
+
+<!-- DOMICILIO -->
+<div class="section">
+<h2>Domicilio</h2>
+<div class="form-grid">
+  <input id="calle" placeholder="Calle">
+  <input id="numero" placeholder="Número">
+  <input id="colonia" placeholder="Colonia">
+  <input id="ciudad" placeholder="Ciudad">
+  <input id="estado" placeholder="Estado">
+  <input id="cp" placeholder="Código Postal">
+</div>
+</div>
+
+<!-- INFORMACIÓN FAMILIAR -->
+<div class="section">
+<h2>Información familiar</h2>
+<div class="form-grid">
+  <select id="hijos" onchange="cantidadHijos.style.display=this.value==='si'?'block':'none'">
+    <option value="">¿Tiene hijos?</option>
+    <option value="si">Sí</option>
+    <option value="no">No</option>
+  </select>
+  <input id="cantidadHijos" placeholder="Cantidad de hijos" style="display:none">
+</div>
+</div>
+
+<!-- INFORMACIÓN LABORAL -->
+<div class="section">
+<h2>Información laboral</h2>
+<div class="form-grid">
+  <input id="empresa" placeholder="Empresa">
+  <select id="ingresos">
+    <option value="">Ingresos mensuales</option>
+    <option>$14,000 – $20,000</option>
+    <option>$20,001 – $30,000</option>
+    <option>Más de $30,000</option>
+  </select>
+  <input id="gastos" placeholder="Gastos mensuales aproximados">
+  <select id="creditos">
+    <option value="">¿Créditos activos?</option>
+    <option value="si">Sí</option>
+    <option value="no">No</option>
+  </select>
+</div>
+</div>
+
+<button type="submit">Iniciar análisis</button>
+</form>
+
+<!-- CARGA -->
+<div id="cargando" style="text-align:center">
+  <h2>Procesando evaluación crediticia</h2>
+  <div class="loader"></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="fade-text" id="fadeText"></div>
+</div>
+
+<!-- RESULTADO -->
+<div id="resultado">
+  <div class="info-aprobado" id="mensajePerfil"></div>
+  <iframe id="previewPDF"></iframe>
+  <button onclick="descargarPDF()">Descargar PDF</button>
+</div>
+
+</div>
+
+<script>
+const mensajesCarga=[
+  "Consultando historial de tarjetas de crédito",
+  "Verificando créditos automotrices anteriores",
+  "Analizando capacidad de pago",
+  "Validando información financiera",
+  "Evaluando perfil crediticio integral"
+];
+
+let progressInterval,textInterval,pdfBlob;
+let procesoFinalizado=false;
+
+function iniciarProceso(){
+  procesoFinalizado=false;
+  formulario.style.display="none";
+  cargando.style.display="block";
+
+  let p=0,i=0;
+  progressInterval=setInterval(()=>{
+    p+=1.5;
+    bar.style.width=p+"%";
+    if(p>=100)clearInterval(progressInterval);
+  },150);
+
+  textInterval=setInterval(()=>{
+    fadeText.style.opacity=0;
+    setTimeout(()=>{
+      fadeText.textContent=mensajesCarga[i++%mensajesCarga.length];
+      fadeText.style.opacity=1;
+    },800);
+  },2500);
+
+  setTimeout(finalizarProceso,8000);
+}
+
+function finalizarProceso(){
+  if(procesoFinalizado) return;
+  procesoFinalizado=true;
+
+  clearInterval(progressInterval);
+  clearInterval(textInterval);
+
+  cargando.style.display="none";
+  resultado.style.display="block";
+
+  mensajePerfil.innerHTML=`
+    <strong>¡Felicidades ${nombre.value}!</strong><br>
+    Tu información fue evaluada exitosamente y tu perfil
+    <strong>ha sido aprobado</strong> para continuar con el
+    proceso de crédito automotriz.
+  `;
+
+  setTimeout(generarPDF,300);
+}
+
+function generarPDF(){
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF("p","mm","letter");
+
+  const hoy=new Date();
+  const fecha=hoy.toLocaleDateString("es-MX");
+  const vigencia=new Date(hoy);vigencia.setDate(vigencia.getDate()+14);
+
+  const folio="AS-"+Math.floor(100000+Math.random()*900000);
+  const perfil="PF-"+Math.floor(10000+Math.random()*90000);
+
+  pdf.setDrawColor(0); pdf.line(10,10,205,10);
+  pdf.setDrawColor(180,0,0); pdf.line(10,13,205,13);
+
+  pdf.addImage("img/logo-autos-star.png","PNG",65,18,80,22);
+
+  pdf.saveGraphicsState();
+  pdf.setGState(new pdf.GState({opacity:0.08}));
+  pdf.addImage("img/marca-agua.png","PNG",35,95,140,90);
+  pdf.restoreGraphicsState();
+
+  pdf.setFont("times","bold");
+  pdf.setFontSize(14);
+  pdf.text("CONSTANCIA DE PREAUTORIZACIÓN",108,55,{align:"center"});
+
+  pdf.setFont("times","normal");
+  pdf.setFontSize(11);
+  pdf.setTextColor(0,70,140);
+
+  pdf.text(`NOMBRE: ${nombre.value}`,20,75);
+  pdf.text(`CURP: ${curp.value}`,20,83);
+  pdf.text(`RFC: ${rfc.value}`,20,91);
+  pdf.text(`CONTACTO: ${telefono.value} | ${correo.value}`,20,99);
+  pdf.text(`PERFIL: ${perfil}`,20,107);
+  pdf.text(`FOLIO: ${folio}`,20,115);
+
+  pdf.setTextColor(0);
+  pdf.text(`
+Derivado del análisis interno de la información proporcionada,
+el perfil cumple con los criterios para continuar el proceso
+de crédito automotriz.
+
+Vehículo autorizado:
+Marca / Modelo: Multimarca
+Año: 2013 en adelante
+
+Fecha de emisión: ${fecha}
+Vigencia: ${vigencia.toLocaleDateString("es-MX")}
+`,20,130,{maxWidth:170});
+
+  pdf.addImage("img/firma-sofia.png","PNG",20,210,70,25);
+  pdf.text("Sofía Gonzales",20,240);
+  pdf.text("Coordinadora Analista",20,248);
+
+  pdf.saveGraphicsState();
+  pdf.setGState(new pdf.GState({opacity:0.5}));
+  pdf.rotate(-15,{origin:[150,235]});
+  pdf.addImage("img/sello-autos-star.png","PNG",125,215,55,55);
+  pdf.restoreGraphicsState();
+
+  pdfBlob=pdf.output("blob");
+  previewPDF.src=URL.createObjectURL(pdfBlob);
+}
+
+function descargarPDF(){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(pdfBlob);
+  a.download="Preautorizacion_Autos_Star.pdf";
+  a.click();
+}
+</script>
+</body>
+</html>
